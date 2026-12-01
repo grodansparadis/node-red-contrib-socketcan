@@ -7,6 +7,21 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- No changes since the last release.
+
+## v1.5.0 - 2026-12-01
+
+- socketcan updated to ^4.3.2 (was pinned to 4.2.3). It rejects CAN data longer
+  than 8 bytes (64 for CAN FD) instead of overflowing the frame buffer, and the
+  receive channel now survives the interface going down and up.
+- Supported Node.js versions follow socketcan: ^22.22.2, ^24.15.0 or >=26.0.0.
+- socketcan-in (send): stop processing a message after a validation error.
+  Invalid frames were still sent and `done` was called twice; an unknown data
+  format sent an empty frame, and an unrecognised string payload threw a
+  TypeError. The real data length is now checked, not only `dlc`.
+- Copyright notices now read "Ake Hedman and contributors".
+- Excluded local .codacy config from the npm package and git.
+- Updated transitive dependencies.
 - Bump undici from 6.27.0 to 6.28.0 (7c5b5a3)
 - Bump tar from 7.5.16 to 7.5.22 (1f15db8)
 - Updated metadata (d9a7707)

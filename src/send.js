@@ -7,7 +7,7 @@
 //
 // The MIT License (MIT)
 //
-// Copyright © 2020-2026 Ake Hedman, Grodans Paradis AB
+// Copyright © 2020-2026 Ake Hedman and contributors, Grodans Paradis AB
 // <info@grodansparadis.com>
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -147,6 +147,18 @@ module.exports = function(RED) {
 			
 			this.on('input', function (msg, send, done ) {
 
+				// Report an invalid message and stop processing it
+				function fail(text) {
+					if (done) {
+						// Node-RED 1.0 compatible
+						done(text);
+					}
+					else {
+						// Node-RED 0.x compatible
+						node.error(text, msg);
+					}
+				}
+
 				debuglog(msg);
 
 				var frame={};
@@ -169,27 +181,12 @@ module.exports = function(RED) {
 						
 						if (!frame.canfd){
 							if ( frame.dlc > 8 ) {
-								if (done) {
-									// Node-RED 1.0 compatible
-									done("Invalid CAN frame length " + 
-									frame.dlc);
-								} 
-                else {
-									// Node-RED 0.x compatible
-									node.error("Invalid CAN frame length " + 
-									frame.dlc, msg);
-								}							
+								return fail("Invalid CAN frame length " + frame.dlc);							
 							}
 						}
 						else {
 							if ( frame.dlc > 64 ) {
-								if (done) {
-										// Node-RED 1.0 compatible
-										done("Invalid CAN FD frame length " + frame.dlc);
-								} else {
-										// Node-RED 0.x compatible
-										node.error("Invalid CAN FD frame length " + frame.dlc, msg);
-								}
+								return fail("Invalid CAN FD frame length " + frame.dlc);
 							}	
 						}
 
@@ -206,14 +203,7 @@ module.exports = function(RED) {
             }
 						else {
 							// Unknown data format
-							if (done) {
-								// Node-RED 1.0 compatible
-								done("Error: CAN data has unknown format.");
-							} 
-              else {
-								// Node-RED 0.x compatible
-								node.error("Error: CAN data has unknown format.", msg);
-							}
+							return fail("Error: CAN data has unknown format.");
 							
 						}
 					}
@@ -238,14 +228,7 @@ module.exports = function(RED) {
             frame.data   = Buffer.from(data,"hex");
             frame.dlc    = frame.data.length;
             if ( frame.dlc > 64 ) {
-              if (done) {
-                // Node-RED 1.0 compatible
-                done("Invalid CAN FD frame length " + frame.dlc);
-              } 
-              else {
-                // Node-RED 0.x compatible
-                node.error("Invalid CAN FD frame length " + frame.dlc, msg);
-              }
+              return fail("Invalid CAN FD frame length " + frame.dlc);
             }						 
 					}
 					else if( msg.payload && (msg.payload.indexOf("#") != -1 ) ) {
@@ -266,14 +249,7 @@ module.exports = function(RED) {
               debuglog(frame.data);
               frame.dlc    = frame.data.length;
               if ( frame.dlc > 8 ) {
-                if (done) {
-                  // Node-RED 1.0 compatible
-                  done("Invalid CAN frame length " + frame.dlc);
-                } 
-                else {
-                  // Node-RED 0.x compatible
-                  node.error("Invalid CAN frame length " + frame.dlc, msg.payload);
-                }	
+                return fail("Invalid CAN frame length " + frame.dlc);	
               }
             }
             else {
@@ -289,19 +265,13 @@ module.exports = function(RED) {
 					}
 					else {
 
-						if (done) {
-							// Node-RED 1.0 compatible
-							done("Invalid CAN frame");
-						} 
-            else {
-							// Node-RED 0.x compatible
-							node.error("Invalid CAN frame", msg);
-						}
+						return fail("Invalid CAN frame");
 						
 					}
 				} 
         else {
 					debuglog("Message format = ??????");
+					return fail("Invalid CAN message format");
 				}
 
         // node socketcan lib need data to send dlc other than zero for frame
@@ -319,6 +289,12 @@ module.exports = function(RED) {
 
 				// for CAN_FD we need to fulfill the buffer to have 4 bytes when DLC > 8
 				//var datafilling=frame.dlc;
+
+				// The native layer sends the whole data buffer, so check its real length
+				// (msg.payload.dlc alone does not limit it)
+				if ( frame.data.length > (frame.canfd ? 64 : 8) ) {
+					return fail((frame.canfd ? "Invalid CAN FD frame length " : "Invalid CAN frame length ") + frame.data.length);
+				}
 
 				// Send the CAN frame			 	
 				if (!sock) {

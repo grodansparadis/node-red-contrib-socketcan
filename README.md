@@ -403,4 +403,4 @@ export NODE_DEBUG=socketcan-recover
 before starting node-red to get extra debug info for the socketcan-recover node.
 
 ---
-Copyright © 2020-2026 Ake Hedman, Grodans Paradis AB - MIT License
+Copyright © 2020-2026 Ake Hedman and contributors, Grodans Paradis AB - MIT License
