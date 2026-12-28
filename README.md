@@ -2,6 +2,8 @@
 
 ![socketcan](./images/node-red-contrib-socketcan.png)
 
+**Documentation:** <https://docs.vscp.org/>
+
 Credits: Built upon [https://github.com/sebi2k1/node-can](https://github.com/sebi2k1/node-can) which is a very good nodejs socketcan implementation. Thanks to Sebastian Hildebrandt for that.
 
 This is a couple of nodes to read CAN frames from and send CAN frames to a CAN bus using socketcan. [Socketcan](https://www.kernel.org/doc/Documentation/networking/can.txt) is the standard CAN subsystem on Linux. Socketcan is not available on Windows.
