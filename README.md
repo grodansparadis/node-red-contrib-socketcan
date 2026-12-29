@@ -26,6 +26,18 @@ npm install node-red-contrib-socketcan
 
 or install in node-red palette.
 
+The nodes use [socketcan](https://www.npmjs.com/package/socketcan), which
+builds a native module when it is installed. Newer npm versions block install
+scripts that are not approved and only print a warning
+(`install scripts blocked`); the nodes then fail to load. In the node-red
+folder (normally `~/.node-red`), approve socketcan and rebuild, then restart
+node-red:
+
+```bash
+npm install-scripts approve socketcan
+npm rebuild
+```
+
 ## Sending CAN frames
 
 ![socketcan-in](./images/socketcan-in.png)

@@ -7,8 +7,12 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v1.5.1 - 2026-12-29
+
+- package.json had the `node-red` section twice, and the second one (only `version`) replaced the list of nodes: node-red loaded none of the nodes of 1.5.0. The two are merged
+- Removed the unused `bcrypt` dependency (a second native build on every install)
+- README: newer npm versions block install scripts; approve socketcan and rebuild
 - Docs: link to the documentation at the top of the README
-- No changes since the last release.
 
 ## v1.5.0 - 2026-12-01
 

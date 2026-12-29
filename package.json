@@ -1,9 +1,8 @@
 {
   "name": "node-red-contrib-socketcan",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "node-red nodes for socketcan",
   "dependencies": {
-    "bcrypt": ">=6.0.0",
     "minimist": ">=1.2.8",
     "socketcan": "^4.3.2",
     "util": ">=0.12.5"
@@ -22,6 +21,7 @@
   ],
   "license": "MIT",
   "node-red": {
+    "version": ">=2.0.0",
     "nodes": {
       "cansend": "src/send.js",
       "canreceive": "src/receive.js",
@@ -36,9 +36,6 @@
   "scripts": {
     "lint": "eslint .",
     "start": "mkdir -p .node-red/node_modules && ln -sf $PWD $PWD/.node-red/node_modules/node-red-contrib-socketcan && node-red -u .node-red"
-  },
-  "node-red"  : {
-    "version": ">=2.0.0"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
